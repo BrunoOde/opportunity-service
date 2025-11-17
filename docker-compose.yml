@@ -1,0 +1,130 @@
+services:
+  opportunity-service:
+    build: .
+    ports:
+      - "${OPPORTUNITY_SERVICE_PORT:-3003}:3003"
+    environment:
+      # Server
+      - API_PORT=3003
+      - NODE_ENV=development
+      # Database
+      - DB_HOST=opportunity-db
+      - DB_PORT=3306
+      - DB_NAME=opportunity_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete
+      # Services (para obtener réplicas si solo se envía ID)
+      - USER_SERVICE_URL=http://user-service:3001
+      - ACCOUNT_SERVICE_URL=http://account-service:3002
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      # AWS S3
+      - AWS_REGION=us-east-1
+      - AWS_S3_BUCKET=opportunity-attachments
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
+      - USE_MINIO=true
+      - S3_ENDPOINT=http://minio:9000
+      - S3_PUBLIC_ENDPOINT=http://localhost:9001
+      # Desarrollo (LocalStack SQS):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+    depends_on:
+      opportunity-db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - opportunity-service-net
+
+  opportunity-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: opportunity_service_db
+    ports:
+      - "${OPPORTUNITY_DB_PORT:-3009}:3306"
+    volumes:
+      - opportunity-db-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - opportunity-service-net
+
+  minio:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    command: server /data --console-address ":9001"
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - opportunity-service-net
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MC_HOST_minio: http://minio:minio123@minio:9000
+    entrypoint: ["/bin/sh","-c"]
+    command:
+      - |
+        mc mb -p minio/opportunity-attachments || true
+        mc anonymous set download minio/opportunity-attachments || true
+    networks:
+      - opportunity-service-net
+
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack-opportunity-service
+    ports:
+      - "${LOCALSTACK_PORT:-4566}:4566"
+      - "${LOCALSTACK_EDGE_PORT:-4510}:4510"
+    environment:
+      SERVICES: sqs,sns
+      DEBUG: ${LOCALSTACK_DEBUG:-0}
+      DATA_DIR: /var/lib/localstack
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+      PERSISTENCE: 1
+    volumes:
+      - localstack-data:/var/lib/localstack
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - opportunity-service-net
+
+networks:
+  opportunity-service-net:
+    driver: bridge
+
+volumes:
+  opportunity-db-data:
+  minio-data:
+  localstack-data:
+
+
