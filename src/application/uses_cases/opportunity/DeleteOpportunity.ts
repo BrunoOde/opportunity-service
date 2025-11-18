@@ -2,6 +2,7 @@ import { inject, injectable } from "inversify";
 import TYPES from "../../../config/injector/types";
 import { IOpportunityRepository } from "../../../core/interfaces/IOpportunityRepository";
 import { IUserReplicaRepository } from "../../../core/interfaces/IUserReplicaRepository";
+import { AuditPublisher } from "../../../infrastructure/queue/AuditPublisher";
 
 @injectable()
 export class DeleteOpportunity {
@@ -27,7 +28,18 @@ export class DeleteOpportunity {
 
     if (!opportunity) throw new HttpError("La oportunidad no existe.", 404);
 
-    return this.opportunityRepository.delete(idOpportunity);
+    const deleted = await this.opportunityRepository.delete(idOpportunity);
+
+    if (deleted) {
+      await AuditPublisher.logOpportunityDeleted(
+        idUser,
+        idOpportunity,
+        opportunity.description,
+        user.email
+      );
+    }
+
+    return deleted;
   }
 }
 

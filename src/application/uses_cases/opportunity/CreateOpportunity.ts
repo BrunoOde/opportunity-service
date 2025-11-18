@@ -8,6 +8,7 @@ import { ITeamReplicaRepository } from "../../../core/interfaces/ITeamReplicaRep
 import { InputOpportunity, OutputOpportunity } from "../../../core/dtos/OpportunityDTO";
 import { Opportunity } from "../../../core/entities/Opportunity";
 import { OpportunityStageChange } from "../../../core/entities/OpportunityStageChange";
+import { AuditPublisher } from "../../../infrastructure/queue/AuditPublisher";
 
 @injectable()
 export class CreateOpportunity {
@@ -87,6 +88,15 @@ export class CreateOpportunity {
       const team = await this.teamReplicaRepository.findById(saved.idTeam);
       teamName = team ? team.name : null;
     }
+
+    await AuditPublisher.logOpportunityCreated(idUser, {
+      id: saved.id,
+      title: saved.description,
+      value: saved.estimatedValue,
+      idEnterprise: saved.idEnterprise,
+      idAccount: saved.idAccount,
+      stage: saved.stage,
+    }, user.email);
 
     return {
       id: saved.id!,
