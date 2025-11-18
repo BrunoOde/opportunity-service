@@ -17,18 +17,20 @@ export class GetOpportunityById {
   ) {}
 
   async execute(idUser: string, idOpportunity: string): Promise<OutputOpportunity> {
+    // Check if <user> exists.
     const user = await this.userReplicaRepository.findById(idUser);
-    if (!user)
-      throw new HttpError(
-        "El usuario con el cual se intenta acceder a la oportunidad no existe en las réplicas."
-      );
+    if (!user) throw new HttpError('El usuario con el cual se intenta acceder a la oportunidad no existe en las réplicas.', 404);
 
+    // Validate that user has an enterprise.
+    if (!user.idEnterprise) throw new HttpError("El usuario no pertenece a ninguna empresa.", 400);
+
+    // Check if <opportunity> exists and belongs to the same enterprise.
     const opportunity = await this.opportunityRepository
-      .find({ id: idOpportunity })
-      .then((opps) => opps[0]);
+      .find({ idEnterprise: user.idEnterprise, id: idOpportunity })
+      .then((opportunities) => opportunities[0]);
+    if (!opportunity) throw new HttpError("La oportunidad no existe o no pertenece a tu empresa.", 404);
 
-    if (!opportunity) throw new HttpError("La oportunidad no existe.", 404);
-
+    // Get team name if opportunity has a team assigned.
     let teamName: string | null = null;
     if (opportunity.idTeam) {
       const team = await this.teamReplicaRepository.findById(opportunity.idTeam);
