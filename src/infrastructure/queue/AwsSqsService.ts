@@ -11,6 +11,7 @@ import {
     DeleteMessageCommand,
     GetQueueUrlCommand,
     CreateQueueCommand,
+    GetQueueAttributesCommand,
   } from '@aws-sdk/client-sqs';
   
   export interface QueueMessage {
@@ -221,7 +222,58 @@ import {
       // Por simplicidad, retornamos 0 (se puede implementar si es necesario)
       return 0;
     }
-  
+
+    /**
+     * Obtiene los atributos de una cola (para health checks)
+     */
+    static async getQueueAttributes(queueName: string): Promise<{
+      approximateNumberOfMessages: number;
+      approximateNumberOfMessagesNotVisible: number;
+      approximateNumberOfMessagesDelayed: number;
+      status: "accessible" | "error";
+      error?: string;
+    }> {
+      try {
+        if (!this.sqsClient) {
+          this.initialize();
+        }
+
+        const queueUrl = await this.getQueueUrl(queueName);
+
+        const command = new GetQueueAttributesCommand({
+          QueueUrl: queueUrl,
+          AttributeNames: [
+            "ApproximateNumberOfMessages",
+            "ApproximateNumberOfMessagesNotVisible",
+            "ApproximateNumberOfMessagesDelayed",
+          ],
+        });
+
+        const response = await this.sqsClient!.send(command);
+
+        return {
+          approximateNumberOfMessages: parseInt(
+            response.Attributes?.ApproximateNumberOfMessages || "0"
+          ),
+          approximateNumberOfMessagesNotVisible: parseInt(
+            response.Attributes?.ApproximateNumberOfMessagesNotVisible || "0"
+          ),
+          approximateNumberOfMessagesDelayed: parseInt(
+            response.Attributes?.ApproximateNumberOfMessagesDelayed || "0"
+          ),
+          status: "accessible",
+        };
+      } catch (error: any) {
+        return {
+          approximateNumberOfMessages: 0,
+          approximateNumberOfMessagesNotVisible: 0,
+          approximateNumberOfMessagesDelayed: 0,
+          status: "error",
+          error: error.message || "Unknown error",
+        };
+      }
+    }
+
     /**
      * Limpia todas las colas (solo para testing - no implementado en SQS real)
      */
