@@ -44,6 +44,24 @@ export class OpportunityController {
     }
   }
 
+  /**
+   * Endpoint interno para servicios que no requiere verificación de usuario
+   * Usado por notification-service y otros servicios internos
+   */
+  static async getByIdInternal(req: Request, res: Response) {
+    try {
+      const useCase = container.get<GetOpportunityById>(TYPES.GetOpportunityById);
+      // Usar un idUser temporal que será ignorado por el caso de uso interno
+      // O mejor, crear un caso de uso específico para servicios internos
+      const result = await useCase.executeInternal(req.params.idOpportunity);
+      res.status(200).json(result);
+    } catch (err: any) {
+      console.error(err);
+      const status = typeof err.statusCode === "number" ? err.statusCode : 500;
+      res.status(status).json({ message: err.message || "Internal server error" });
+    }
+  }
+
   static async delete(req: Request, res: Response) {
     try {
       const useCase = container.get<DeleteOpportunity>(TYPES.DeleteOpportunity);

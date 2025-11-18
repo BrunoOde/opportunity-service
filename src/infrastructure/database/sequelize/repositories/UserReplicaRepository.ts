@@ -42,6 +42,11 @@ export class UserReplicaRepository implements IUserReplicaRepository {
     return this.toEntity(model);
   }
 
+  async findAll(): Promise<UserReplica[]> {
+    const models = await UserReplicaModel.findAll();
+    return models.map((model: UserReplicaModel) => this.toEntity(model));
+  }
+
   private toEntity(model: UserReplicaModel): UserReplica {
     return new UserReplica(
       model.id,

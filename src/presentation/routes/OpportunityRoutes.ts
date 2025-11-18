@@ -9,6 +9,9 @@ const router = Router();
 
 router.get("/range", authenticateApiKey, OpportunityController.getByStageInDateRange);
 
+// Ruta interna para servicios (notification-service, etc.)
+router.get("/internal/:idOpportunity", authenticateApiKey, OpportunityController.getByIdInternal);
+
 router.post("/", authenticate, authorize(["member"]), OpportunityController.create);
 router.get("/", authenticate, authorize(["member"]), OpportunityController.getAll);
 router.get("/:idOpportunity", authenticate, authorize(["member"]), OpportunityController.getById);
