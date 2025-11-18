@@ -8,6 +8,7 @@ import {
   OutputOpportunityAttachment,
 } from "../../../core/dtos/OpportunityAttachmentDTO";
 import { OpportunityAttachment } from "../../../core/entities/OpportunityAttachment";
+import { AuditPublisher } from "../../../infrastructure/queue/AuditPublisher";
 
 @injectable()
 export class CreateOpportunityAttachment {
@@ -41,6 +42,14 @@ export class CreateOpportunityAttachment {
       inputOpportunityAttachment.s3Key
     );
     const saved = await this.attachmentRepository.create(newAttachment);
+
+    await AuditPublisher.logAttachmentAdded(
+      idUser,
+      idOpportunity,
+      saved.id!,
+      saved.originalName,
+      user.email
+    );
 
     return {
       id: saved.id!,

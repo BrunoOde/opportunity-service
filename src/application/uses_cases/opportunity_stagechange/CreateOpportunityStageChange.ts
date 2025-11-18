@@ -7,6 +7,7 @@ import { InputOpportunityStageChange } from "../../../core/dtos/OpportunityStage
 import { OpportunityStageChange } from "../../../core/entities/OpportunityStageChange";
 import { OutputOpportunity } from "../../../core/dtos/OpportunityDTO";
 import { ITeamReplicaRepository } from "../../../core/interfaces/ITeamReplicaRepository";
+import { AuditPublisher } from "../../../infrastructure/queue/AuditPublisher";
 
 @injectable()
 export class CreateOpportunityStageChange {
@@ -54,6 +55,14 @@ export class CreateOpportunityStageChange {
       new Date()
     );
     await this.stageChangeRepository.create(stageChange);
+
+    await AuditPublisher.logOpportunityStageChanged(
+      idUser,
+      idOpportunity,
+      fromStage,
+      input.toStage,
+      user.email
+    );
 
     let teamName: string | null = null;
     if (updatedOpportunity!.idTeam) {

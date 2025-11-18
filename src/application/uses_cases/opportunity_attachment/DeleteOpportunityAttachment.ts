@@ -4,6 +4,7 @@ import { IOpportunityAttachmentRepository } from "../../../core/interfaces/IOppo
 import { IUserReplicaRepository } from "../../../core/interfaces/IUserReplicaRepository";
 import { IOpportunityRepository } from "../../../core/interfaces/IOpportunityRepository";
 import { S3Service } from "../../../infrastructure/storage/S3Service";
+import { AuditPublisher } from "../../../infrastructure/queue/AuditPublisher";
 
 @injectable()
 export class DeleteOpportunityAttachment {
@@ -41,7 +42,19 @@ export class DeleteOpportunityAttachment {
       console.error("Error al eliminar archivo de S3:", error);
     }
 
-    return this.attachmentRepository.delete(idAttachment);
+    const deleted = await this.attachmentRepository.delete(idAttachment);
+
+    if (deleted) {
+      await AuditPublisher.logAttachmentDeleted(
+        idUser,
+        idOpportunity,
+        idAttachment,
+        attachment.originalName,
+        user.email
+      );
+    }
+
+    return deleted;
   }
 }
 
