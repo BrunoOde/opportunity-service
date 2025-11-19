@@ -8,6 +8,7 @@ import { OpportunityStageChange } from "../../../core/entities/OpportunityStageC
 import { OutputOpportunity } from "../../../core/dtos/OpportunityDTO";
 import { ITeamReplicaRepository } from "../../../core/interfaces/ITeamReplicaRepository";
 import { AuditPublisher } from "../../../infrastructure/queue/AuditPublisher";
+import { NotificationPublisher } from "../../../infrastructure/queue/NotificationPublisher";
 
 @injectable()
 export class CreateOpportunityStageChange {
@@ -63,6 +64,13 @@ export class CreateOpportunityStageChange {
       input.toStage,
       user.email
     );
+    // Publicar evento SNS si la oportunidad cambió a un estado final
+    if (input.toStage === "Venta" || input.toStage === "No Venta") {
+      await NotificationPublisher.publishOpportunityFinalStage(
+        idOpportunity,
+        input.toStage
+      );
+    }
 
     let teamName: string | null = null;
     if (updatedOpportunity!.idTeam) {

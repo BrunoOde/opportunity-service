@@ -51,6 +51,38 @@ export class GetOpportunityById {
       teamName,
     };
   }
+
+  /**
+   * Versión interna que no requiere verificación de usuario
+   * Usada por servicios internos como notification-service
+   */
+  async executeInternal(idOpportunity: string): Promise<OutputOpportunity> {
+    const opportunity = await this.opportunityRepository
+      .find({ id: idOpportunity })
+      .then((opps) => opps[0]);
+
+    if (!opportunity) throw new HttpError("La oportunidad no existe.", 404);
+
+    let teamName: string | null = null;
+    if (opportunity.idTeam) {
+      const team = await this.teamReplicaRepository.findById(opportunity.idTeam);
+      teamName = team ? team.name : null;
+    }
+
+    return {
+      id: opportunity.id!,
+      idUser: opportunity.idUser,
+      idEnterprise: opportunity.idEnterprise,
+      idTeam: opportunity.idTeam ?? null,
+      idAccount: opportunity.idAccount,
+      description: opportunity.description,
+      stage: opportunity.stage,
+      estimatedValue: opportunity.estimatedValue,
+      expectedCloseDate: opportunity.expectedCloseDate,
+      updatedAt: opportunity.updatedAt,
+      teamName,
+    };
+  }
 }
 
 
