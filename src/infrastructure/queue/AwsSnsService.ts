@@ -108,10 +108,7 @@ export class AwsSnsService {
       MessageAttributes: {
         type: {
           DataType: 'String',
-          StringValue: message.action || 'audit-event',
-          // ver si esta bien esta o la otra
-          // DataType: "String",
-          //StringValue: message.type || "",
+          StringValue: message.action || message.type || 'audit-event',
         },
       },
     });
