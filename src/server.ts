@@ -1,3 +1,6 @@
+// New Relic debe ser lo primero que se importa
+import "newrelic";
+
 import app from "./app";
 import dotenv from "dotenv";
 import { DatabaseInitializer } from "./infrastructure/database/sequelize/DatabaseInitializer";
