@@ -75,6 +75,11 @@ export class OpportunityRepository implements IOpportunityRepository {
     return deleted > 0;
   }
 
+  async deleteByAccountId(idAccount: string): Promise<number> {
+    const deleted = await OpportunityModel.destroy({ where: { idAccount } });
+    return deleted;
+  }
+
   async getOpportunitiesByStageInDateRange(
     idEnterprise: string,
     stage: OpportunityStage,

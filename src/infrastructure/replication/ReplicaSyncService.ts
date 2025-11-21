@@ -9,6 +9,7 @@ import { IUserReplicaRepository } from "../../core/interfaces/IUserReplicaReposi
 import { IAccountReplicaRepository } from "../../core/interfaces/IAccountReplicaRepository";
 import { IEnterpriseReplicaRepository } from "../../core/interfaces/IEnterpriseReplicaRepository";
 import { ITeamReplicaRepository } from "../../core/interfaces/ITeamReplicaRepository";
+import { IOpportunityRepository } from "../../core/interfaces/IOpportunityRepository";
 import { UserReplica } from "../../core/entities/UserReplica";
 import { AccountReplica } from "../../core/entities/AccountReplica";
 import { EnterpriseReplica } from "../../core/entities/EnterpriseReplica";
@@ -81,8 +82,15 @@ export class ReplicaSyncService {
 
     if (queueName === USER_UPDATES_QUEUE) {
       if (type === "user" || type === "enterprise" || type === "team") {
-        const needsFetch =
-          !payload.email && !payload.name && !payload.description && !payload.deleted;
+        let needsFetch = false;
+        if (type === "user") {
+          // Para user, solo verificar email
+          needsFetch = !payload.email && !payload.deleted;
+        } else {
+          // Para enterprise y team, verificar name y description
+          needsFetch =
+            !payload.email && !payload.name && !payload.description && !payload.deleted;
+        }
         if (needsFetch) {
           const entity = await this.fetchEntityFromService(
             USER_SERVICE_URL,
@@ -100,7 +108,10 @@ export class ReplicaSyncService {
     } else if (queueName === ACCOUNT_UPDATES_QUEUE) {
       // Actualización de Account o Contact
       if (type === "account" || type === "contact") {
-        if (!payload.name && !payload.email) {
+        // Si está marcado como eliminado, procesar directamente sin fetch
+        if (payload.deleted) {
+          await this.updateReplica(type, { ...payload, version, updatedAt });
+        } else if (!payload.name && !payload.email) {
           const entity = await this.fetchEntityFromService(
             ACCOUNT_SERVICE_URL,
             type,
@@ -167,7 +178,6 @@ export class ReplicaSyncService {
           data.id,
           data.idEnterprise ?? null,
           data.email,
-          data.name ?? null,
           data.role ?? "member",
           incomingUpdatedAt,
           incomingVersion
@@ -196,7 +206,12 @@ export class ReplicaSyncService {
       const repository = container.get<IAccountReplicaRepository>(TYPES.IAccountReplicaRepository);
 
       if (data.deleted) {
+        // Elimina la réplica de la cuenta
         await repository.deleteById(data.id);
+        
+        // Elimina todas las oportunidades asociadas a esta cuenta
+        const opportunityRepository = container.get<IOpportunityRepository>(TYPES.IOpportunityRepository);
+        await opportunityRepository.deleteByAccountId(data.id);
         return;
       }
 

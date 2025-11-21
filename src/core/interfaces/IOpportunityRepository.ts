@@ -6,6 +6,7 @@ export interface IOpportunityRepository {
   findOpenOpportunities(): Promise<Opportunity[]>;
   update(idOpportunity: string, opportunity: Opportunity): Promise<Opportunity | null>;
   delete(idOpportunity: string): Promise<boolean>;
+  deleteByAccountId(idAccount: string): Promise<number>;
   getOpportunitiesByStageInDateRange(
     idEnterprise: string,
     stage: OpportunityStage,
