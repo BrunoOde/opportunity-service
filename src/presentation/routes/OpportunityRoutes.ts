@@ -8,6 +8,7 @@ import { authenticateApiKey } from "../middlewares/AuthApiKey";
 const router = Router();
 
 router.get("/range", authenticateApiKey, OpportunityController.getByStageInDateRange);
+router.get("/sales-count-by-account", authenticateApiKey, OpportunityController.getSalesCountByAccount);
 
 // Ruta interna para servicios (notification-service, etc.)
 router.get("/internal/:idOpportunity", authenticateApiKey, OpportunityController.getByIdInternal);

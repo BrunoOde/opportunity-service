@@ -14,6 +14,7 @@ const TYPES = {
   GetAllOpportunities: Symbol.for("GetAllOpportunities"),
   DeleteOpportunity: Symbol.for("DeleteOpportunity"),
   GetOpportunitiesByStageInDateRange: Symbol.for("GetOpportunitiesByStageInDateRange"),
+  GetSalesCountByAccount: Symbol.for("GetSalesCountByAccount"),
 
   // Opportunity stage change use cases
   CreateOpportunityStageChange: Symbol.for("CreateOpportunityStageChange"),

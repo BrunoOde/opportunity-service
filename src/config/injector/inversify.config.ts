@@ -24,6 +24,7 @@ import { GetOpportunityById } from "../../application/uses_cases/opportunity/Get
 import { GetAllOpportunities } from "../../application/uses_cases/opportunity/GetAllOpportunities";
 import { DeleteOpportunity } from "../../application/uses_cases/opportunity/DeleteOpportunity";
 import { GetOpportunitiesByStageInDateRange } from "../../application/uses_cases/opportunity/GetOpportunitiesByStageInDateRange";
+import { GetSalesCountByAccount } from "../../application/uses_cases/opportunity/GetSalesCountByAccount";
 
 // Stage change use cases
 import { CreateOpportunityStageChange } from "../../application/uses_cases/opportunity_stagechange/CreateOpportunityStageChange";
@@ -73,6 +74,7 @@ container.bind<DeleteOpportunity>(TYPES.DeleteOpportunity).to(DeleteOpportunity)
 container
   .bind<GetOpportunitiesByStageInDateRange>(TYPES.GetOpportunitiesByStageInDateRange)
   .to(GetOpportunitiesByStageInDateRange);
+container.bind<GetSalesCountByAccount>(TYPES.GetSalesCountByAccount).to(GetSalesCountByAccount);
 
 // Stage change use cases
 container
