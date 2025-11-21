@@ -4,6 +4,7 @@ import { IOpportunityRepository } from "../../../core/interfaces/IOpportunityRep
 import { OpportunityStage } from "../../../core/entities/Opportunity";
 import { OutputOpportunity } from "../../../core/dtos/OpportunityDTO";
 import { ITeamReplicaRepository } from "../../../core/interfaces/ITeamReplicaRepository";
+import { HttpError } from "../../../presentation/Exceptions/HttpErrors";
 
 const VALID_STAGES: OpportunityStage[] = [
   "Preparación",
@@ -28,6 +29,7 @@ export class GetOpportunitiesByStageInDateRange {
     startDate: string,
     endDate: string
   ): Promise<OutputOpportunity[]> {
+    
     if (!VALID_STAGES.includes(stage as OpportunityStage)) {
       throw new HttpError("El formato de 'stage' es inválido.");
     }
