@@ -14,7 +14,7 @@ services:
       - DB_USER=root
       - DB_PASSWORD=password
       # JWT
-      - JWT_SECRET=jotadobleuvete
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
       # Services (para obtener réplicas si solo se envía ID)
       - USER_SERVICE_URL=http://user-service:3001
       - ACCOUNT_SERVICE_URL=http://account-service:3002
