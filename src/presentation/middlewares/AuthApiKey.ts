@@ -16,36 +16,41 @@ export const authenticateApiKey = async (
     const serviceToken = process.env.INTER_SERVICE_TOKEN || "servicetoken";
     const isServiceToken = apiKeyHeader === serviceToken;
 
-    // Si es un token de servicio interno, no requerir idEnterprise
-    if (!isServiceToken) {
-      if (!(req as any).idUser || !(req as any).idEnterprise) {
-        const userIdFromHeader = req.headers["x-user-id"] as string;
-        if (userIdFromHeader) {
-          const userReplicaRepo = container.get<IUserReplicaRepository>(TYPES.IUserReplicaRepository);
-          const user = await userReplicaRepo.findById(userIdFromHeader);
-          if (user) {
-            (req as any).idUser = user.id;
-            (req as any).idEnterprise = user.idEnterprise;
-          }
-        }
+    // Si es un token de servicio, extraer idEnterprise del header si existe
+    if (isServiceToken) {
+      const enterpriseHeader = req.headers["x-enterprise-id"] as string;
+      if (enterpriseHeader) {
+        (req as any).idEnterprise = enterpriseHeader;
       }
+      (req as any).authMethod = "service";
+      return next();
+    }
 
-      if (!(req as any).idEnterprise) {
-        const enterpriseHeader = req.headers["x-enterprise-id"] as string;
-        if (enterpriseHeader) {
-          (req as any).idEnterprise = enterpriseHeader;
+    // Si no es un token de servicio, obtener idEnterprise desde headers o réplicas
+    let idEnterprise = req.headers["x-enterprise-id"] as string | undefined;
+    
+    // Si no viene en el header, intentar obtenerlo desde UserReplica
+    if (!idEnterprise) {
+      const userIdFromHeader = req.headers["x-user-id"] as string;
+      if (userIdFromHeader) {
+        const userReplicaRepo = container.get<IUserReplicaRepository>(TYPES.IUserReplicaRepository);
+        const user = await userReplicaRepo.findById(userIdFromHeader);
+        if (user?.idEnterprise) {
+          (req as any).idUser = user.id;
+          idEnterprise = user.idEnterprise;
         }
-      }
-
-      if (!(req as any).idEnterprise) {
-        return res.status(401).json({
-          message:
-            "No se pudo determinar la empresa asociada a la API Key. Configure el API Gateway para propagar esta información.",
-        });
       }
     }
 
-    (req as any).authMethod = isServiceToken ? "service" : "apikey";
+    if (!idEnterprise) {
+      return res.status(401).json({
+        message:
+          "No se pudo determinar la empresa asociada a la API Key. Configure el API Gateway para propagar esta información.",
+      });
+    }
+
+    (req as any).idEnterprise = idEnterprise;
+    (req as any).authMethod = "apikey";
     next();
   } catch (err: any) {
     console.error(err);
