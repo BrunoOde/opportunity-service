@@ -5,7 +5,6 @@ export interface UserReplicaAttributes {
   id: string;
   idEnterprise: string | null;
   email: string;
-  name: string | null;
   role: "admin" | "member";
   version: number;
   updatedAt: Date;
@@ -24,7 +23,6 @@ export class UserReplicaModel
   public id!: string;
   public idEnterprise!: string | null;
   public email!: string;
-  public name!: string | null;
   public role!: "admin" | "member";
   public version!: number;
   public updatedAt!: Date;
@@ -43,10 +41,6 @@ UserReplicaModel.init(
     email: {
       type: DataTypes.STRING(255),
       allowNull: false,
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
     },
     role: {
       type: DataTypes.ENUM("admin", "member"),

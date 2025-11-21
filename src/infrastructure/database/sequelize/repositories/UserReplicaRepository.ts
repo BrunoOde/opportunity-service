@@ -12,7 +12,6 @@ export class UserReplicaRepository implements IUserReplicaRepository {
         id: user.id,
         idEnterprise: user.idEnterprise,
         email: user.email,
-        name: user.name,
         role: user.role,
         version: user.version,
         updatedAt: user.updatedAt,
@@ -24,7 +23,6 @@ export class UserReplicaRepository implements IUserReplicaRepository {
       {
         idEnterprise: user.idEnterprise,
         email: user.email,
-        name: user.name,
         role: user.role,
         version: user.version,
         updatedAt: user.updatedAt,
@@ -52,7 +50,6 @@ export class UserReplicaRepository implements IUserReplicaRepository {
       model.id,
       model.idEnterprise,
       model.email,
-      model.name,
       model.role,
       model.updatedAt,
       model.version
