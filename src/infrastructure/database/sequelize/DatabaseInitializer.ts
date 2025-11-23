@@ -26,9 +26,17 @@ export class DatabaseInitializer {
       await SequelizeConnection.testConnection();
       setupAssociations();
       const sequelize = SequelizeConnection.getInstance();
-      await sequelize.sync({ alter: true });
+      
+      // Solo hacer sync si NO es una instancia replica (admin o worker)
+      const skipSync = process.env.SKIP_DB_SYNC === "true";
+      if (!skipSync) {
+        await sequelize.sync({ alter: true });
+      } else {
+        console.log("Saltando sincronización de base de datos (instancia réplica)");
+      }
 
-      ReplicaSyncService.startPolling();
+      // NOTA: El polling se inicia en el worker separado, no aquí
+      // ReplicaSyncService.startPolling();
 
       // Bootstrap: Sincronizar Enterprises y Teams existentes después de un delay
       setTimeout(() => {

@@ -1,0 +1,24 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copiar package.json y package-lock.json
+COPY package*.json ./
+
+# Instalar TODAS las dependencias (incluyendo devDependencies para compilar)
+RUN npm ci
+
+# Copiar código fuente
+COPY . .
+
+# Compilar TypeScript
+RUN npm run build
+
+# Limpiar devDependencies después de compilar
+RUN npm prune --production
+
+# Exponer puerto (aunque el worker no lo usa, por consistencia)
+EXPOSE 3003
+
+# Comando para iniciar el worker
+CMD ["node", "dist/worker.js"]
