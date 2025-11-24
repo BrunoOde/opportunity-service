@@ -11,6 +11,7 @@ export class UserReplicaRepository implements IUserReplicaRepository {
       const created = await UserReplicaModel.create({
         id: user.id,
         idEnterprise: user.idEnterprise,
+        idTeam: user.idTeam,
         email: user.email,
         role: user.role,
         version: user.version,
@@ -22,6 +23,7 @@ export class UserReplicaRepository implements IUserReplicaRepository {
     await UserReplicaModel.update(
       {
         idEnterprise: user.idEnterprise,
+        idTeam: user.idTeam,
         email: user.email,
         role: user.role,
         version: user.version,
@@ -45,10 +47,16 @@ export class UserReplicaRepository implements IUserReplicaRepository {
     return models.map((model: UserReplicaModel) => this.toEntity(model));
   }
 
+  async findByTeam(idTeam: string): Promise<UserReplica[]> {
+    const models = await UserReplicaModel.findAll({ where: { idTeam } });
+    return models.map((model: UserReplicaModel) => this.toEntity(model));
+  }
+
   private toEntity(model: UserReplicaModel): UserReplica {
     return new UserReplica(
       model.id,
       model.idEnterprise,
+      model.idTeam,
       model.email,
       model.role,
       model.updatedAt,

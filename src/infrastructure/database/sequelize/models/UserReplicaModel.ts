@@ -4,6 +4,7 @@ import { SequelizeConnection } from "../SequelizeConnection";
 export interface UserReplicaAttributes {
   id: string;
   idEnterprise: string | null;
+  idTeam: string | null;
   email: string;
   role: "admin" | "member";
   version: number;
@@ -22,6 +23,7 @@ export class UserReplicaModel
 {
   public id!: string;
   public idEnterprise!: string | null;
+  public idTeam!: string | null;
   public email!: string;
   public role!: "admin" | "member";
   public version!: number;
@@ -35,6 +37,10 @@ UserReplicaModel.init(
       primaryKey: true,
     },
     idEnterprise: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+    idTeam: {
       type: DataTypes.UUID,
       allowNull: true,
     },

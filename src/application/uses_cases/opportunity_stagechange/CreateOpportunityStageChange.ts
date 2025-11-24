@@ -64,31 +64,68 @@ export class CreateOpportunityStageChange {
       input.toStage,
       user.email
     );
-    // Publicar evento SNS si la oportunidad cambió a un estado final
-    if (input.toStage === "Venta" || input.toStage === "No Venta") {
-      await NotificationPublisher.publishOpportunityFinalStage(
-        idOpportunity,
-        input.toStage
-      );
+
+    if (!updatedOpportunity) {
+      throw new HttpError("Error al actualizar la oportunidad.", 500);
     }
 
     let teamName: string | null = null;
-    if (updatedOpportunity!.idTeam) {
-      const team = await this.teamReplicaRepository.findById(updatedOpportunity!.idTeam!);
+    if (updatedOpportunity.idTeam) {
+      const team = await this.teamReplicaRepository.findById(updatedOpportunity.idTeam);
       teamName = team ? team.name : null;
     }
 
+    // Obtener accountName antes de publicar
+    let accountName: string | undefined = undefined;
+    // TODO: Si tienes IAccountReplicaRepository, obtener el nombre de la cuenta aquí
+
+    // Publicar evento SNS si la oportunidad cambió a un estado final
+    if (input.toStage === "Venta" || input.toStage === "No Venta") {
+      const now = new Date();
+      
+      // Obtener usuarios del equipo desde las réplicas locales
+      let teamUsers: Array<{id: string; email: string; role: "admin" | "member"}> = [];
+      if (updatedOpportunity.idTeam) {
+        try {
+          const userReplicas = await this.userReplicaRepository.findByTeam(updatedOpportunity.idTeam);
+          teamUsers = userReplicas.map(user => ({
+            id: user.id,
+            email: user.email,
+            role: user.role
+          }));
+          console.log(`Usuarios obtenidos del equipo ${updatedOpportunity.idTeam} desde réplicas: ${teamUsers.length}`);
+        } catch (error: any) {
+          console.error(`Error obteniendo usuarios del equipo ${updatedOpportunity.idTeam}:`, error.message);
+          // Continuar sin usuarios, el mensaje se publicará pero sin notificaciones
+        }
+      }
+      
+      await NotificationPublisher.publishOpportunityFinalStage({
+        opportunityId: idOpportunity,
+        newStage: input.toStage,
+        description: updatedOpportunity.description,
+        estimatedValue: updatedOpportunity.estimatedValue,
+        expectedCloseDate: updatedOpportunity.expectedCloseDate.toISOString(),
+        updatedAt: (updatedOpportunity.updatedAt || now).toISOString(),
+        accountName,
+        teamId: updatedOpportunity.idTeam ?? null,
+        teamName: teamName ?? undefined,
+        teamUsers,
+        timestamp: now.toISOString(),
+      });
+    }
+
     return {
-      id: updatedOpportunity!.id!,
-      idUser: updatedOpportunity!.idUser,
-      idEnterprise: updatedOpportunity!.idEnterprise,
-      idTeam: updatedOpportunity!.idTeam ?? null,
-      idAccount: updatedOpportunity!.idAccount,
-      description: updatedOpportunity!.description,
-      stage: updatedOpportunity!.stage,
-      estimatedValue: updatedOpportunity!.estimatedValue,
-      expectedCloseDate: updatedOpportunity!.expectedCloseDate,
-      updatedAt: updatedOpportunity!.updatedAt,
+      id: updatedOpportunity.id!,
+      idUser: updatedOpportunity.idUser,
+      idEnterprise: updatedOpportunity.idEnterprise,
+      idTeam: updatedOpportunity.idTeam ?? null,
+      idAccount: updatedOpportunity.idAccount,
+      description: updatedOpportunity.description,
+      stage: updatedOpportunity.stage,
+      estimatedValue: updatedOpportunity.estimatedValue,
+      expectedCloseDate: updatedOpportunity.expectedCloseDate,
+      updatedAt: updatedOpportunity.updatedAt,
       teamName,
     };
   }

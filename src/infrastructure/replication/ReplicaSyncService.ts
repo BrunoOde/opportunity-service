@@ -177,6 +177,7 @@ export class ReplicaSyncService {
         new UserReplica(
           data.id,
           data.idEnterprise ?? null,
+          data.idTeam ?? null,
           data.email,
           data.role ?? "member",
           incomingUpdatedAt,
