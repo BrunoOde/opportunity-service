@@ -1,7 +1,7 @@
 /**
  * Servicio para sincronizar réplicas desde las queues
  */
-import { QueueAdapter } from "../queue/QueueAdapter";
+import { AwsSqsService } from "../queue/AwsSqsService";
 import axios from "axios";
 import container from "../../config/injector/inversify.config";
 import TYPES from "../../config/injector/types";
@@ -59,12 +59,12 @@ export class ReplicaSyncService {
    */
   private static async processQueueMessages(queueName: string) {
     try {
-      const messages = await QueueAdapter.receiveMessages(queueName, 10);
+      const messages = await AwsSqsService.receiveMessages(queueName, 10);
 
       for (const message of messages) {
         try {
           await this.processMessage(queueName, message);
-          await QueueAdapter.deleteMessage(queueName, message.id);
+          await AwsSqsService.deleteMessage(queueName, message.id);
         } catch (error) {
           console.error(`Error procesando mensaje ${message.id}:`, error);
         }

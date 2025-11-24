@@ -1,9 +1,7 @@
-/**
- * AWS SQS Service - Implementación para LocalStack (desarrollo) y AWS SQS (producción)
- * 
- * - Si hay AWS_ENDPOINT_URL → LocalStack (desarrollo)
- * - Si NO hay AWS_ENDPOINT_URL pero hay AWS_REGION → AWS SQS real (producción)
- */
+// Implementación de la interfaz para simular AWS SQS con LocalStack (desarrollo) o AWS SQS (producción)
+// LocalStack (desarrollo): Si hay AWS_ENDPOINT_URL
+// AWS SQS (producción): Si hay AWS_REGION sin AWS_ENDPOINT_URL
+
 import {
     SQSClient,
     SendMessageCommand,
@@ -28,9 +26,7 @@ import {
     private static queueUrls: Map<string, string> = new Map();
     private static initialized = false;
   
-    /**
-     * Inicializa el cliente SQS
-     */
+    // Inicializa el cliente SQS
     static initialize(): void {
       if (this.initialized && this.sqsClient) {
         return;
@@ -61,9 +57,7 @@ import {
       this.initialized = true;
     }
   
-    /**
-     * Obtiene o crea la URL de una cola (con caché)
-     */
+    // Obtiene o crea la URL de una cola (con caché)
     private static async getQueueUrl(queueName: string): Promise<string> {
       if (!this.sqsClient) {
         this.initialize();
@@ -112,9 +106,7 @@ import {
       throw new Error(`Queue ${queueName} not found and could not be created`);
     }
   
-    /**
-     * Envía un mensaje a la cola
-     */
+    // Envía un mensaje a la cola
     static async sendMessage(
       queueName: string,
       message: Omit<QueueMessage, 'id' | 'timestamp'>
@@ -139,9 +131,7 @@ import {
       await this.sqsClient!.send(command);
     }
   
-    /**
-     * Recibe mensajes de la cola (polling)
-     */
+    // Recibe mensajes de la cola (polling)
     static async receiveMessages(
       queueName: string,
       maxMessages: number = 1
@@ -196,9 +186,7 @@ import {
       });
     }
   
-    /**
-     * Elimina un mensaje de la cola (ack)
-     */
+    // Elimina un mensaje de la cola (ack)
     static async deleteMessage(queueName: string, receiptHandle: string): Promise<void> {
       if (!this.sqsClient) {
         this.initialize();
@@ -214,18 +202,12 @@ import {
       await this.sqsClient!.send(command);
     }
   
-    /**
-     * Obtiene el número aproximado de mensajes en la cola
-     */
+    // Obtiene el número aproximado de mensajes en la cola
     static async getQueueSize(queueName: string): Promise<number> {
-      // Esta funcionalidad requiere GetQueueAttributes
-      // Por simplicidad, retornamos 0 (se puede implementar si es necesario)
       return 0;
     }
 
-    /**
-     * Obtiene los atributos de una cola (para health checks)
-     */
+    // Obtiene los atributos de una cola (para health checks)
     static async getQueueAttributes(queueName: string): Promise<{
       approximateNumberOfMessages: number;
       approximateNumberOfMessagesNotVisible: number;
@@ -274,12 +256,8 @@ import {
       }
     }
 
-    /**
-     * Limpia todas las colas (solo para testing - no implementado en SQS real)
-     */
+    // Limpia todas las colas (solo para testing - no implementado en SQS real)
     static clearAll(): void {
-      // No aplica en SQS real - usar PurgeQueue por cola individual si es necesario
       throw new Error('clearAll() no está disponible en AWS SQS. Use PurgeQueue por cola individual.');
     }
   }
-  

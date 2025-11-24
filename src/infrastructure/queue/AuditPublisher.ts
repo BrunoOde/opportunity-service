@@ -1,7 +1,3 @@
-/**
- * Audit Publisher - Publica eventos de auditoría en SNS Topic
- * Los eventos se envían al audit-service para registro inmutable
- */
 import { AwsSnsService } from "./AwsSnsService";
 
 export interface AuditEventPayload {
@@ -19,13 +15,12 @@ export interface AuditEventPayload {
 }
 
 export class AuditPublisher {
+
   private static readonly AUDIT_EVENTS_TOPIC = "audit-events-topic";
 
-  /**
-   * Publica un evento de auditoría en el topic SNS
-   */
   static async publishAuditEvent(event: AuditEventPayload): Promise<void> {
     try {
+      // Publicar Evento en el Topic SNS (audit-events-topic)
       await AwsSnsService.publishMessage(this.AUDIT_EVENTS_TOPIC, {
         ...event,
         timestamp: new Date().toISOString(),
@@ -36,6 +31,8 @@ export class AuditPublisher {
     }
   }
 
+  // Métodos helper para eventos comunes
+  
   static async logOpportunityCreated(userId: string, opportunity: any, userEmail?: string): Promise<void> {
     await this.publishAuditEvent({
       userId,

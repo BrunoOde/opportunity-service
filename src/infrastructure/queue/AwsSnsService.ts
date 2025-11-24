@@ -1,9 +1,7 @@
-/**
- * AWS SNS Service - Implementación para LocalStack (desarrollo) y AWS SNS (producción)
- * 
- * - Si hay AWS_ENDPOINT_URL → LocalStack (desarrollo)
- * - Si NO hay AWS_ENDPOINT_URL pero hay AWS_REGION → AWS SNS real (producción)
- */
+// Implementación de la interfaz para simular AWS SNS con LocalStack (desarrollo) o AWS SNS (producción)
+// LocalStack (desarrollo): Si hay AWS_ENDPOINT_URL
+// AWS SNS (producción): Si hay AWS_REGION sin AWS_ENDPOINT_URL
+
 import {
   SNSClient,
   PublishCommand,
@@ -15,9 +13,7 @@ export class AwsSnsService {
   private static topicArns: Map<string, string> = new Map();
   private static initialized = false;
 
-  /**
-   * Inicializa el cliente SNS
-   */
+  // Inicializa el cliente SNS
   static initialize(): void {
     if (this.initialized && this.snsClient) {
       return;
@@ -47,9 +43,7 @@ export class AwsSnsService {
     this.initialized = true;
   }
 
-  /**
-   * Obtiene o crea el ARN de un topic (con caché)
-   */
+  // Obtiene o crea el ARN de un topic (con caché)
   private static async getTopicArn(topicName: string): Promise<string> {
     if (!this.snsClient) {
       this.initialize();
@@ -89,9 +83,7 @@ export class AwsSnsService {
     }
   }
 
-  /**
-   * Publica un mensaje en un topic SNS
-   */
+  // Publica un mensaje en un topic SNS
   static async publishMessage(
     topicName: string,
     message: any
