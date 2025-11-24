@@ -8,9 +8,6 @@ import "./models/TeamReplicaModel";
 import { setupAssociations } from "./models/Associations";
 import { SequelizeConnection } from "./SequelizeConnection";
 
-
-const USER_SERVICE_URL = process.env.USER_SERVICE_URL || "http://localhost:3001";
-
 export class DatabaseInitializer {
   public static async initialize(): Promise<void> {
     try {
